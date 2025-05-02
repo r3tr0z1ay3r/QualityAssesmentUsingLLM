@@ -78,6 +78,7 @@ class EcommerceAnalyzer(QWidget):
     def onSubmit(self):
         link = self.linkInput.text()
         website = self.websiteCombo.currentText()
+        print(f"Selected Website is {website} and the link is {link}")
         # Here you would typically process the link and generate graphs
         # For now, we'll just switch to the graph page
         self.stackedWidget.setCurrentIndex(1)
