@@ -1,2 +1,4 @@
 Code/LLM/.env
 virenv/
+.venv/
+VirEnv/
