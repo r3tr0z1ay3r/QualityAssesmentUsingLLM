@@ -115,7 +115,8 @@ def run_deepseekLLM_50_batch(dataFrame):
             You are provided with a set of reviews alongside relevant details in JSON format.
             You are instructed to perform the following tasks:
 
-            1. Go through each and every review and in a single word identify the best word to represent the product quality of the review relevant to the product being reviewed. Ensure that this word is not to specific to a single review or product, Also ensure that negative versions of already specified quality domains should be clubbed together. This is quality domain, Ensure that there are only around 5-6 domains
+            1. Go through each and every review and in a single word identify the best word to represent the product quality of the review relevant to the product being reviewed. Ensure that this word is not to specific to a single review or product, Also ensure that negative versions of already specified quality domains should be clubbed together.
+              Also Ensure that the domains aren't too varied and everything is represented strictly within 5-6 domains.
             2. Identify the overall sentiment behind the review,classified into either "Positive" and "Negative".
             3. Add the Identified quality domain and sentiment to the json object under "Quality_Domain" and "Sentiment"
             4. Generate a JSON_RESPONSE containing the updated json object

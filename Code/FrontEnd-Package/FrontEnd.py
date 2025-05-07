@@ -22,9 +22,12 @@ class EcommerceAnalyzer(QWidget):
         inputLayout = QHBoxLayout()
         self.linkInput = QLineEdit()
         self.linkInput.setPlaceholderText("Enter product link here")
+        self.productInput = QLineEdit()
+        self.productInput.setPlaceholderText("Enter product name here")
         submitButton = QPushButton("Analyze")
         submitButton.clicked.connect(self.onSubmit)
         inputLayout.addWidget(self.linkInput)
+        inputLayout.addWidget(self.productInput)
         inputLayout.addWidget(submitButton)
 
         # Dropdown for e-commerce websites
@@ -77,8 +80,9 @@ class EcommerceAnalyzer(QWidget):
 
     def onSubmit(self):
         link = self.linkInput.text()
+        product_name = self.productInput.text()
         website = self.websiteCombo.currentText()
-        print(f"Selected Website is {website} and the link is {link}")
+        print(f"Selected Website is {website} and the link is {link} and the product name is {product_name}")
         
         # Here you would typically process the link and generate graphs
         # For now, we'll just switch to the graph page

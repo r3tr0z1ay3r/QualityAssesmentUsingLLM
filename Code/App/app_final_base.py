@@ -22,11 +22,11 @@ class WorkerThread(QThread):
     finished = pyqtSignal(pd.DataFrame)
     progress = pyqtSignal(int)
     
-    def __init__(self, link, website):
+    def __init__(self, link, website,product_name):
         super().__init__()
         self.link = link
         self.website = website
-        
+        self.productName = product_name
     def run(self):
         # Update progress to 10%
         self.progress.emit(10)
@@ -49,7 +49,7 @@ class WorkerThread(QThread):
         self.progress.emit(90)
         
         # Create the graph
-        plot_sentiment_distribution_save(processed_df)
+        plot_sentiment_distribution_save(processed_df,product_name=self.productName)
         
         # Update progress to 100%
         self.progress.emit(100)
@@ -95,7 +95,7 @@ def plot_sentiment_distribution(df: pd.DataFrame):
     return fig
 
 
-def plot_sentiment_distribution_save(df: pd.DataFrame) -> None:
+def plot_sentiment_distribution_save(df: pd.DataFrame,product_name) -> None:
     """Plot sentiment grouped by quality domain for a product."""
     palette = {"Positive": "green", "Negative": "red", "Neutral": "gray"}
     sns.set(style="whitegrid")
@@ -109,7 +109,20 @@ def plot_sentiment_distribution_save(df: pd.DataFrame) -> None:
         order=df["Quality_Domain"].value_counts().index,
         ax=ax
     )
-
+    for i, p in enumerate(ax.patches):
+    # Get the height of each bar
+        height = p.get_height()
+        if height > 0:  # Only add label if the bar has height
+            # Add the text label
+            ax.text(
+                p.get_x() + p.get_width()/2.,  # x-coordinate (center of the bar)
+                height + 0.1,                   # y-coordinate (slightly above the bar)
+                str(int(height)),               # text (count as integer)
+                ha="center",                    # horizontal alignment
+                va="bottom",                    # vertical alignment
+                fontweight='bold',              # make it bold
+                fontsize=9                      # font size
+            )
     ax.set_title(f"Sentiment by Quality Domain", fontsize=14)
     ax.set_xlabel("Quality Domain", fontsize=12)
     ax.set_ylabel("Review Count", fontsize=12)
@@ -180,9 +193,12 @@ class EcommerceAnalyzer(QWidget):
         inputLayout = QHBoxLayout()
         self.linkInput = QLineEdit()
         self.linkInput.setPlaceholderText("Enter product link here")
+        self.productInput = QLineEdit()
+        self.productInput.setPlaceholderText("Enter Product Name here")
         submitButton = QPushButton("Analyze")
         submitButton.clicked.connect(self.onSubmit)
         inputLayout.addWidget(self.linkInput)
+        inputLayout.addWidget(self.productInput)
         inputLayout.addWidget(submitButton)
 
         # Dropdown for e-commerce websites
@@ -226,13 +242,14 @@ class EcommerceAnalyzer(QWidget):
     def onSubmit(self):
         link = self.linkInput.text()
         website = self.websiteCombo.currentText()
+        product_name = self.productInput.text()
         print(f"Selected Website is {website} and the link is {link}")
         
         # Show loading screen
         self.stackedWidget.setCurrentIndex(1)
         
         # Create worker thread
-        self.worker = WorkerThread(link, website)
+        self.worker = WorkerThread(link, website,product_name)
         self.worker.progress.connect(self.loadingScreen.update_progress)
         self.worker.finished.connect(self.processingDone)
         
@@ -246,7 +263,7 @@ class EcommerceAnalyzer(QWidget):
             self.stackedWidget.removeWidget(old_widget)
             old_widget.deleteLater()
         
-        graph_window = self.show_graph_window("Code/App/temp/tempGraph.png", "Sentiment Analysis")
+        graph_window = self.show_graph_window("Code/App/temp/tempGraph.png", f"Sentiment Analysis of {self.productInput.text()}")
         self.stackedWidget.addWidget(graph_window)
         
         # Switch to graph view
