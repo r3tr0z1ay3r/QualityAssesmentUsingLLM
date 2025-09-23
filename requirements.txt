@@ -1,0 +1,8 @@
+PyQt5
+pandas
+matplotlib
+seaborn
+requests
+beautifulsoup4
+wordcloud
+plotly
