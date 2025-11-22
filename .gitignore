@@ -3,3 +3,4 @@ virenv/
 .venv/
 VirEnv/
 temp/
+Code/LLM-Package/.env

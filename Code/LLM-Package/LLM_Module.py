@@ -22,8 +22,7 @@ def groq_DeepSeek_chat(message:dict):
   return completion.choices[0].message
 
 def llama_3_70b_versatile(message:dict):
-  from groq import Groq
-  client = Groq(api_key=userdata.get('Groq_LLM'))
+  client = Groq(api_key=api_key)
   try:
     completion = client.chat.completions.create(
         model="llama-3.3-70b-versatile",
@@ -40,7 +39,24 @@ def llama_3_70b_versatile(message:dict):
 
   return completion.choices[0].message.json
 
+def gpt_oss_120b(message:dict):
+  client = Groq(api_key=api_key)
+  try:
+    completion = client.chat.completions.create(
+        model="openai/gpt-oss-120b",
+        messages=[message],
+        temperature=1,
+        max_completion_tokens=4096,
+        reasoning_effort="medium",
+        top_p=1,
+        stream=False,
+        response_format={"type": "json_object"},
+        stop=None,
+    )
+  except:
+    raise Exception("Rate limit exceeded. Please try again later.")
 
+  return completion.choices[0].message
 
 
 5#Function to cleanup response of LLM into format
@@ -77,13 +93,15 @@ def run_LLM_100_batch(path):
     for chunk in chunk_list:
         chunk_json = chunk.to_json(orient="records")
         prompt = f"""
-                You are provided with a set of reviews alongside relevant details in JSON format.
+                You are a product analyzer, You are tasked with going through the reviews and identifying the 5 key quality domains that can be assigned to each review which is relevant to the product. 
+You are provided with a set of reviews alongside relevant details in JSON format.
         You are instructed to perform the following tasks:
 
         1. Go through each and every review and in a single word identify the best word to represent the product quality of the review relevant to the product being reviewed. Ensure that this word is not to specific to a single review or product
         2. Identify the overall sentiment behind the review
         3. Add the Identified quality domain and sentiment to the json object under "Quality_Domain" and "Sentiment"
-        4. Generate a JSON_RESPONSE containing the updated json object
+        4. Generate a JSON_RESPONSE containing the updated json object, Ensure just the json formatted string is the only output. It should not be assigned to anything so that It can directly be the string can be directly converted into JSON format, Similar to the input given
+
 
         DO NOT OUTPUT ANYTHING OTHER THAN THE JSON CONTENT IN PLAIN TEXT WITHOUT MARKDOWN MARKING OR TAGS
 
@@ -92,9 +110,9 @@ def run_LLM_100_batch(path):
         """
         api_prompt = {"role":"user",
                         "content" : prompt}
-        response = groq_DeepSeek_chat(api_prompt)
-        cleaned_up_response = response_Cleanup(response)
-        responses.append(cleaned_up_response)
+        response = gpt_oss_120b(api_prompt)
+        #cleaned_up_response = response_Cleanup(response)
+        responses.append(response)
     print("Finished Cleaning and Organizing responses")
     responses_df = []
     for response in responses:
@@ -128,9 +146,9 @@ def run_deepseekLLM_50_batch(dataFrame):
     """
     api_prompt = {"role":"user",
                   "content" : prompt}
-    response = groq_DeepSeek_chat(api_prompt)
-    cleaned_up_response = response_Cleanup(response)
-    responses.append(cleaned_up_response)
+    response = gpt_oss_120b(api_prompt)
+    #cleaned_up_response = response_Cleanup(response)
+    responses.append(response.content)
   outputDf = pd.DataFrame()
   for response in responses:
     temp_df = json_to_dataframe(response)
