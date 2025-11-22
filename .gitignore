@@ -3,3 +3,5 @@ virenv/
 .venv/
 VirEnv/
 temp/
+Code/LLM-Package/.env
+Code/App/temp/tempGraph.png
